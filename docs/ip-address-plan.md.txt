@@ -1,0 +1,42 @@
+# IP Address Plan
+
+## Subnets
+
+| VLAN | Name | Network | Subnet mask | Default gateway | Address assignment |
+|---|---|---|---|---|---|
+| 10 | STAFF | `192.168.10.0/24` | `255.255.255.0` | `192.168.10.1` | DHCP |
+| 20 | GUEST | `192.168.20.0/24` | `255.255.255.0` | `192.168.20.1` | DHCP |
+| 30 | SERVERS | `192.168.30.0/24` | `255.255.255.0` | `192.168.30.1` | Static |
+
+The router gateway uses the first usable address in each subnet. DHCP excludes addresses `192.168.x.1` through `192.168.x.20` in the staff and guest subnets.
+
+## Static address
+
+| Device | VLAN | IP address | Subnet mask | Default gateway | DNS server |
+|---|---:|---|---|---|---|
+| `Office-Server` | 30 | `192.168.30.10` | `255.255.255.0` | `192.168.30.1` | `192.168.30.10` |
+
+The server hosts HTTP and DNS. Its DNS A record maps `intranet.office.local` to `192.168.30.10`.
+
+## Switch port assignments
+
+| Switch port | Connected device | VLAN or mode |
+|---|---|---|
+| `FastEthernet0/1` | `Staff-PC1` | Access, VLAN 10 |
+| `FastEthernet0/2` | `Staff-PC2` | Access, VLAN 10 |
+| `FastEthernet0/3` | `Guest-PC1` | Access, VLAN 20 |
+| `FastEthernet0/4` | `Office-Server` | Access, VLAN 30 |
+| `FastEthernet0/5` | `AP1` | Access, VLAN 20 |
+| `GigabitEthernet0/1` | `R1 GigabitEthernet0/0` | 802.1Q trunk |
+
+## Router subinterfaces
+
+| Router interface | VLAN | Gateway address |
+|---|---:|---|
+| `GigabitEthernet0/0.10` | 10 | `192.168.10.1/24` |
+| `GigabitEthernet0/0.20` | 20 | `192.168.20.1/24` |
+| `GigabitEthernet0/0.30` | 30 | `192.168.30.1/24` |
+
+## Guest access note
+
+The guest ACL blocks traffic to the staff and server subnets. The guest DHCP pool currently advertises `192.168.30.10` as its DNS server, which is inside the blocked server subnet. Guest devices can reach their gateway, but guest DNS lookups to that server are not available with the current ACL.

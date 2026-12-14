@@ -1,0 +1,21 @@
+# Test Results
+
+Tests were run in Cisco Packet Tracer on the small-office network.
+
+| Test | Method | Result |
+|---|---|---|
+| VLAN setup | `SW1`: `show vlan brief` | VLAN 10, 20, and 30 were active with the intended access ports assigned. |
+| Router gateways | `R1`: `show ip interface brief` | Subinterfaces `GigabitEthernet0/0.10`, `.20`, and `.30` showed `up/up`. |
+| Staff DHCP | Selected DHCP on `Staff-PC1` and `Staff-PC2` | Both received addresses in `192.168.10.0/24` with gateway `192.168.10.1`. |
+| Guest DHCP | Selected DHCP on `Guest-PC1` and `Guest-Laptop1` | Both received addresses in `192.168.20.0/24` with gateway `192.168.20.1`. `Guest-Laptop1` received `192.168.20.23`. |
+| Guest gateway reachability | From `Guest-Laptop1`: `ping 192.168.20.1` | 4 replies, 0% packet loss. |
+| Guest to server isolation | From `Guest-Laptop1`: `ping 192.168.30.10` | Blocked; 0 replies and 100% packet loss. |
+| Guest to staff isolation | From `Guest-Laptop1`: `ping 192.168.10.21` | Blocked; 0 replies and 100% packet loss. |
+| Staff intranet access | From `Staff-PC1`, opened `http://intranet.office.local` | The webpage loaded successfully after DNS was enabled on `Office-Server`. |
+
+## Notes
+
+- The guest ACL blocks guest traffic to both the staff and server subnets.
+- Staff and guest devices use DHCP; `Office-Server` uses the static address `192.168.30.10`.
+- The guest DHCP pool advertises `192.168.30.10` as DNS, but the guest ACL blocks access to the server subnet. Guest DNS name lookups are therefore unavailable in this version.
+- No Internet or WAN connection was included or tested.
